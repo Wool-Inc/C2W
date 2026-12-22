@@ -1,0 +1,16 @@
+# Maven and Java build output
+target/
+out/
+*.class
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA project state
+.idea/
+*.iml
+
+# Local Minecraft server files, worlds, settings, and logs
+.dev-server/
+
+# Operating system files
+.DS_Store
+Thumbs.db

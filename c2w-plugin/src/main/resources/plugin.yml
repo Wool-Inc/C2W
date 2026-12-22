@@ -1,0 +1,9 @@
+name: C2W
+version: '${project.version}'
+
+main: org.woolinc.c2w.C2W
+api-version: '26.3'
+
+commands:
+  C2W:
+    description: Open C2W menu

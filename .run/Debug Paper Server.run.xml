@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Debug Paper Server" type="CompoundRunConfigurationType">
+    <toRun name="Listen for Paper Debugger" type="Remote" />
+    <toRun name="Start Paper Server for Debug" type="MavenRunConfiguration" />
+    <method v="2" />
+  </configuration>
+</component>
