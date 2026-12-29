@@ -25,7 +25,7 @@ public class MenuManager {
 
     private final C2W plugin;
     private final PluginCommand command;
-    private final IServerManager serverManager;
+    private final ServerManager serverManager;
     private final BukkitScheduler bukkitScheduler;
 
     private final HashSet<Inventory> knownInventories = new HashSet<>();
@@ -35,7 +35,7 @@ public class MenuManager {
 
 
 
-    public MenuManager(C2W plugin, IServerManager serverManager, EventBus eventBus, BukkitScheduler scheduler){
+    public MenuManager(C2W plugin, ServerManager serverManager, EventBus eventBus, BukkitScheduler scheduler){
         this.plugin = plugin;
         bukkitScheduler = scheduler;
 

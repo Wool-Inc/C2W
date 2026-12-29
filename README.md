@@ -78,7 +78,7 @@ public final class GameSession {
 
 Bindings are registered before the first resolution or scope is opened. Scopes and the container close `AutoCloseable` instances in reverse creation order; close scoped services on game reset and the container on plugin shutdown.
 
-Constructor injection resolves the public constructor with the most parameters whose dependencies are registered. Equal-length viable constructors are treated as ambiguous; use a factory binding to select arguments yourself. Singleton constructors can access singleton services only, while scoped constructors can access both lifetimes. Register values such as configuration objects with `bindInstance`.
+Constructor injection resolves the public constructor with the most parameters whose dependencies are registered. Equal-length viable constructors are treated as ambiguous; use a factory binding to select arguments yourself. Singleton constructors can access singleton services and the built-in `DependencyContainer`; scoped constructors can access both service lifetimes and the container. A singleton that owns game lifecycle can inject the container, call `openGameScope()`, resolve game services through `GameScope.get()`, and close the scope when the game ends. The container closes any scopes still open during plugin shutdown. Register values such as configuration objects with `bindInstance`.
 
 ## Adding a module
 

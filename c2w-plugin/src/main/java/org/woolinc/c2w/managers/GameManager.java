@@ -1,0 +1,4 @@
+package org.woolinc.c2w.managers;
+
+public class GameManager {
+}

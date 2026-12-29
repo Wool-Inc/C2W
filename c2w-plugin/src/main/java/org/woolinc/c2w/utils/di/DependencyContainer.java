@@ -17,7 +17,8 @@ import java.util.function.Function;
 
 /**
  * Lightweight, explicit dependency container for plugin-lifetime singletons and game-lifetime services.
- * Register all bindings before resolving services or opening a game scope.
+ * The container itself is available as a built-in constructor dependency, so long-lived services can open
+ * game scopes. Register all bindings before resolving services or opening a game scope.
  */
 public final class DependencyContainer implements Resolver, AutoCloseable {
     private final Map<Class<?>, Function<Resolver, ?>> singletonFactories = new LinkedHashMap<>();
@@ -43,7 +44,7 @@ public final class DependencyContainer implements Resolver, AutoCloseable {
 
     /**
      * Registers a lazily created singleton implementation using constructor injection.
-     * Constructor arguments are resolved from singleton bindings.
+     * Constructor arguments are resolved from singleton bindings and the built-in container dependency.
      */
     public <TService, TImplementation extends TService> DependencyContainer addSingleton(
             Class<TService> serviceType,
@@ -104,11 +105,18 @@ public final class DependencyContainer implements Resolver, AutoCloseable {
         return scope;
     }
 
-    /** Resolves a singleton. Game-scoped services must be requested from a {@link GameScope}. */
+    /**
+     * Resolves a singleton or this container itself. Game-scoped services must be requested from a {@link GameScope}.
+     */
     @Override
     public synchronized <T> T get(Class<T> type) {
         Objects.requireNonNull(type, "type");
         ensureOpen();
+
+        if (type == DependencyContainer.class) {
+            frozen = true;
+            return type.cast(this);
+        }
 
         Object existing = singletons.get(type);
         if (existing != null) {
@@ -137,7 +145,9 @@ public final class DependencyContainer implements Resolver, AutoCloseable {
         Objects.requireNonNull(type, "type");
         ensureOpen();
         return !type.isPrimitive()
-                && (singletons.containsKey(type) || singletonFactories.containsKey(type));
+                && (type == DependencyContainer.class
+                        || singletons.containsKey(type)
+                        || singletonFactories.containsKey(type));
     }
 
     synchronized void scopeClosed(GameScope scope) {
@@ -202,6 +212,9 @@ public final class DependencyContainer implements Resolver, AutoCloseable {
     private void ensureConfigurable(Class<?> type) {
         Objects.requireNonNull(type, "type");
         ensureOpen();
+        if (type == DependencyContainer.class) {
+            throw new IllegalStateException("DependencyContainer is provided automatically and cannot be bound.");
+        }
         if (frozen) {
             throw new IllegalStateException("Dependency bindings are frozen after the first resolution or game scope.");
         }
